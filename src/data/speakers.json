@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Dr. Alignment Expert",
+    "affiliation": "Anthropic",
+    "topic": "Constitutional AI and Scalable Oversight",
+    "date": "2024-11-15"
+  },
+  {
+    "name": "Prof. Safety Researcher",
+    "affiliation": "UC Berkeley",
+    "topic": "Robustness in Reinforcement Learning",
+    "date": "2024-10-20"
+  },
+  {
+    "name": "Policy Analyst",
+    "affiliation": "GovAI",
+    "topic": "International AI Governance Frameworks",
+    "date": "2024-09-10"
+  }
+]
+

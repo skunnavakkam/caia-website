@@ -1,0 +1,80 @@
+---
+---
+<div class="signup-wrapper">
+  <a href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer" class="signup-button">
+    <span>Join our mailing list</span>
+    <span class="icon">→</span>
+  </a>
+  <p class="form-note">Get research updates and event announcements. No spam, ever.</p>
+</div>
+
+<style>
+  .signup-wrapper {
+    margin-top: 2.5rem;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .signup-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    color: var(--text);
+    padding: 0.75rem 1.5rem;
+    border-radius: 100px;
+    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+    border: 1px solid rgba(0,0,0,0.05);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1.05rem;
+    width: 100%;
+    max-width: 320px;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  :global([data-theme="dark"]) .signup-button {
+    background: var(--bg-card);
+    color: var(--text);
+    border-color: rgba(255,255,255,0.1);
+  }
+  
+  .signup-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px -10px rgba(255, 108, 12, 0.15);
+    border-color: rgba(255, 108, 12, 0.2);
+    color: var(--accent);
+  }
+  
+  .signup-button .icon {
+    background: var(--accent);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    line-height: 0;
+    padding-bottom: 2px;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+  
+  .signup-button:hover .icon {
+    background: var(--accent-hover);
+    transform: translateX(4px);
+  }
+
+  .form-note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    margin-bottom: 0;
+    opacity: 0.7;
+  }
+</style>

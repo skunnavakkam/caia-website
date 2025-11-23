@@ -1,0 +1,112 @@
+---
+import Layout from "../layouts/Layout.astro";
+import speakers from "../data/speakers.json";
+
+const sortedSpeakers = speakers.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+---
+
+<Layout title="Speaker Series – Caltech AI Alignment">
+	<div class="page-header">
+		<h1>Speaker Series</h1>
+		<p class="lede">Hosting leading researchers and thinkers in the field of AI alignment.</p>
+	</div>
+
+	<section class="container page-content">
+		<div class="archive-list">
+			{sortedSpeakers.map((speaker) => (
+				<div class="archive-item">
+          <div class="item-date">
+            <time datetime={speaker.date}>{new Date(speaker.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</time>
+          </div>
+					<div class="item-content">
+						<h3>{speaker.name}</h3>
+						<div class="item-meta">
+              <span class="affiliation">{speaker.affiliation}</span>
+              <span class="separator">•</span>
+              <span class="topic">{speaker.topic}</span>
+            </div>
+					</div>
+				</div>
+			))}
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.page-header {
+		padding: 6rem 1rem 3rem;
+		text-align: center;
+	}
+	.page-header h1 {
+		font-size: 3.5rem;
+		margin-bottom: 1rem;
+	}
+	.page-header .lede {
+		font-size: 1.25rem;
+		color: var(--muted);
+		max-width: 700px;
+		margin: 0 auto;
+	}
+	.page-content {
+		padding: 2rem 0 6rem;
+    max-width: 800px;
+    margin: 0 auto;
+	}
+
+	.archive-list {
+		display: flex;
+		flex-direction: column;
+    border-top: 1px solid var(--rule);
+	}
+
+	.archive-item {
+		display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 2rem;
+		padding: 1.5rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+	}
+
+  .item-date {
+    font-family: var(--font-heading);
+    color: var(--muted);
+    font-size: 1rem;
+    text-align: right;
+  }
+
+	.item-content h3 {
+		margin: 0 0 0.5rem 0;
+		font-size: 1.4rem;
+		color: var(--text);
+    font-weight: 600;
+	}
+  
+  .item-meta {
+    font-size: 1rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .separator {
+    color: var(--rule);
+  }
+
+  .topic {
+    color: var(--text);
+    font-style: italic;
+  }
+
+	@media (max-width: 600px) {
+		.archive-item {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+    .item-date {
+      text-align: left;
+      font-size: 0.9rem;
+    }
+	}
+</style>

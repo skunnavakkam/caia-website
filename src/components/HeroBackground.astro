@@ -1,0 +1,140 @@
+<div id="hero-canvas-container">
+  <canvas id="hero-canvas"></canvas>
+</div>
+
+<script>
+  class Wave {
+    y: number;
+    length: number;
+    amplitude: number;
+    speed: number;
+    frequency: number;
+    phase: number;
+    color: string;
+
+    constructor(y: number, canvasHeight: number, color: string) {
+      this.y = y;
+      this.length = 0.005 + Math.random() * 0.01; // Frequency
+      this.amplitude = 20 + Math.random() * 40;
+      this.speed = 0.002 + Math.random() * 0.004;
+      this.frequency = Math.random() * 0.01; // Secondary variation
+      this.phase = Math.random() * Math.PI * 2;
+      this.color = color;
+    }
+
+    draw(ctx: CanvasRenderingContext2D, canvasWidth: number, time: number) {
+      ctx.beginPath();
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 1.5; // Slightly thicker for visibility with low opacity
+
+      for (let x = 0; x < canvasWidth; x += 5) { // Step size 5 optimization
+        // Combine two sine waves for more organic feel
+        const yOffset = 
+          Math.sin(x * this.length + time * this.speed + this.phase) * this.amplitude +
+          Math.sin(x * this.length * 0.5 + time * this.speed * 1.5) * (this.amplitude * 0.5);
+        
+        if (x === 0) {
+          ctx.moveTo(x, this.y + yOffset);
+        } else {
+          ctx.lineTo(x, this.y + yOffset);
+        }
+      }
+      ctx.stroke();
+    }
+  }
+
+  function init() {
+    const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement;
+    const container = document.getElementById('hero-canvas-container');
+    
+    if (!canvas || !container) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = container.clientWidth;
+    let height = container.clientHeight;
+    let waves: Wave[] = [];
+    let time = 0;
+
+    // Get the accent color from CSS
+    const style = getComputedStyle(document.documentElement);
+    const accentColor = style.getPropertyValue('--accent').trim() || '#FF6C0C';
+    
+    // Convert hex to rgba for transparency
+    const hex2rgba = (hex: string, alpha: number) => {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    };
+
+    const resize = () => {
+      width = container.clientWidth;
+      height = container.clientHeight;
+      
+      // Scale for retina displays
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      // Re-initialize waves on resize to fit new height
+      waves = [];
+      const waveCount = 8; // Number of lines
+      const spacing = height / (waveCount + 2);
+      
+      for (let i = 0; i < waveCount; i++) {
+        const y = spacing * (i + 1.5); // Center them vertically
+        // Alternating opacity
+        const opacity = 0.08 + Math.random() * 0.12; 
+        waves.push(new Wave(y, height, hex2rgba(accentColor, opacity)));
+      }
+    };
+
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+      
+      waves.forEach(wave => {
+        wave.draw(ctx, width, time);
+      });
+
+      time += 1;
+      requestAnimationFrame(animate);
+    };
+
+    window.addEventListener('resize', resize);
+    resize(); // Initial setup
+    animate();
+  }
+
+  // Run on load
+  init();
+  
+  // Handle view transitions if any (Astro specific)
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  #hero-canvas-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.8; /* Global dimmer */
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 80%, rgba(0,0,0,0) 100%); /* Fade out at bottom */
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 80%, rgba(0,0,0,0) 100%);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

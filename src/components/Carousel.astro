@@ -1,0 +1,231 @@
+---
+const { source = 'hero' } = Astro.props as { source?: 'hero' | 'papers' };
+const heroModules = {
+  ...import.meta.glob('../assets/carousell-photos/*.{png,jpg,jpeg,webp,gif,avif}', { eager: true }),
+  ...import.meta.glob('../../assets/carousell-photos/*.{png,jpg,jpeg,webp,gif,avif}', { eager: true })
+};
+const paperModules = {
+  ...import.meta.glob('../assets/paper-photos/*.{png,jpg,jpeg,webp,gif,avif}', { eager: true }),
+  ...import.meta.glob('../../assets/paper-photos/*.{png,jpg,jpeg,webp,gif,avif}', { eager: true })
+};
+const selected = source === 'papers' ? paperModules : heroModules;
+const isPapers = source === 'papers';
+
+// Optional metadata.json alongside paper images
+type PaperMeta = { file: string; name?: string; title?: string; authors?: string | string[] };
+const metaModules = isPapers
+  ? {
+      ...import.meta.glob('../assets/paper-photos/metadata.json', { eager: true }),
+      ...import.meta.glob('../../assets/paper-photos/metadata.json', { eager: true })
+    }
+  : {};
+let paperMetaByBase: Record<string, { title?: string; authors?: string }> = {};
+for (const [_path, mod] of Object.entries(metaModules)) {
+  const data: any = (mod as any)?.default ?? mod;
+  if (Array.isArray(data)) {
+    for (const entry of data as PaperMeta[]) {
+      if (!entry?.file) continue;
+      const base = entry.file.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
+      const authors = Array.isArray(entry.authors) ? entry.authors.join(', ') : entry.authors;
+      paperMetaByBase[base] = { title: entry.title ?? entry.name, authors: authors };
+    }
+  } else if (data && typeof data === 'object') {
+    for (const [file, val] of Object.entries<any>(data)) {
+      const base = file.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
+      const authors = Array.isArray(val?.authors) ? val.authors.join(', ') : val?.authors;
+      paperMetaByBase[base] = { title: val?.title ?? val?.name, authors: authors };
+    }
+  }
+}
+function toUrl(mod: any): string {
+  if (!mod) return '';
+  if (typeof mod === 'string') return mod;
+  if (typeof mod.default === 'string') return mod.default;
+  if (mod.default && typeof mod.default.src === 'string') return mod.default.src;
+  if (typeof mod.src === 'string') return mod.src;
+  return '';
+}
+
+const images: { src: string; alt: string; title?: string; authors?: string }[] = Object.entries(selected)
+  .map(([path, mod]: [string, any]) => {
+    const src = toUrl(mod);
+    const filename = path.split('/').pop() ?? '';
+    const base = filename.replace(/\.[^.]+$/, '');
+    const inferredAlt = base.replace(/[-_]/g, ' ');
+    const meta = isPapers ? paperMetaByBase[base] : undefined;
+    return {
+      src,
+      alt: inferredAlt || 'Carousel image',
+      title: meta?.title,
+      authors: meta?.authors
+    };
+  })
+  .filter((img) => !!img.src);
+---
+
+<div class="work-carousel" aria-label="Image carousel" data-mode={isPapers ? 'papers' : 'hero'}>
+  {images.length === 0 ? (
+    <p class="work-empty">
+      {isPapers
+        ? 'Add images to src/assets/paper-photos or assets/paper-photos'
+        : 'Add images to src/assets/carousell-photos or assets/carousell-photos'}
+    </p>
+  ) : (
+    <div class="work-inner">
+      <button class="work-nav" aria-label="Previous" data-dir="-1">←</button>
+
+      <div class="work-viewport" tabindex="0">
+        <div class="work-track">
+          {images.map((img) => (
+            <figure class="work-card">
+              <div class="work-thumb">
+                <img src={img.src} alt={img.alt} loading="lazy" />
+              </div>
+
+              {isPapers && (
+                <figcaption class="work-meta">
+                  <span class="work-title">{img.title ?? img.alt}</span>
+                  {img.authors && <span class="work-authors">{img.authors}</span>}
+                </figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <button class="work-nav" aria-label="Next" data-dir="1">→</button>
+    </div>
+  )}
+</div>
+<style>
+  .work-carousel {
+    width: 100%;
+  }
+
+  .work-empty {
+    margin: 1.5rem 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .work-inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: none;
+  }
+
+  :global([data-theme="dark"]) .work-inner {
+    background: rgba(30, 30, 30, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .work-nav {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--muted);
+    padding: 0.25rem 0.5rem;
+  }
+
+  .work-nav:hover {
+    color: var(--accent);
+  }
+
+  .work-viewport {
+    overflow: hidden;
+  }
+
+  .work-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 320px);
+    gap: 2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .work-card {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    border: 1px solid rgba(0,0,0,0.08);
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--bg-card);
+  }
+
+  :global([data-theme="dark"]) .work-card {
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .work-thumb {
+    width: 100%;
+    aspect-ratio: 8.5 / 11;
+    border: none;
+    background: transparent;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  .work-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  :global([data-theme="dark"]) .work-thumb img {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  .work-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .work-title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .work-authors {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .work-inner {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+      text-align: center;
+    }
+
+    .work-nav {
+      order: 1;
+    }
+
+    .work-viewport {
+      order: 0;
+    }
+
+    .work-track {
+      grid-auto-columns: minmax(260px, 80vw);
+      justify-content: center;
+    }
+  }
+</style>

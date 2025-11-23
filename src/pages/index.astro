@@ -1,16 +1,183 @@
 ---
+import Layout from "../layouts/Layout.astro";
+import Carousel from "../components/Carousel.astro";
+import SignupForm from "../components/SignupForm.astro";
+import HeroBackground from "../components/HeroBackground.astro";
+import speakers from "../data/speakers.json";
 
+const recentSpeakers = speakers.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 3);
+
+const logos = import.meta.glob('../assets/logos-processed/*.{png,jpg,jpeg,webp,svg}', { eager: true });
+const logoList = Object.values(logos).map((mod: any) => mod.default || mod);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Caltech AI Alignment" fullWidth={true}>
+	<section class="hero" aria-label="Hero">
+		<HeroBackground />
+		<div class="hero-content">
+			<h1>Ensuring AI Benefits <span>Humanity</span></h1>
+			<p class="lede">Caltech students advancing AI safety and alignment research.</p>
+			<SignupForm />
+		</div>
+		<!-- <Carousel /> -->
+	</section>
+
+	<div class="divider"></div>
+
+	<section id="offerings" class="section-category">
+		<div class="section-header">
+			<h2>What We Do</h2>
+			<p>We provide three main ways to engage with AI safety at Caltech.</p>
+		</div>
+		<div class="offerings-grid">
+			<a href="/research" class="offering-card">
+				<h3>Research</h3>
+				<p>Conduct technical AI safety research in small teams.</p>
+				<span class="link-arrow">View Research →</span>
+			</a>
+			<a href="/reading-group" class="offering-card">
+				<h3>Reading Group</h3>
+				<p>Weekly paper reading groups on AI safety papers.</p>
+				<span class="link-arrow">Join Group →</span>
+			</a>
+			<a href="/speaker-series" class="offering-card">
+				<h3>Speaker Series</h3>
+				<p>Hear from leading experts in safety, including from Anthropic, OpenAI, and DeepMind.</p>
+				<span class="link-arrow">See Speakers →</span>
+			</a>
+		</div>
+	</section>
+
+	<section id="our-work" class="section-category alt-bg">
+		<div class="section-header">
+			<h2>Our Work</h2>
+			<p>Recent publications and projects from our members.</p>
+		</div>
+		<div class="carousel-container">
+			<Carousel source="papers" />
+		</div>
+	</section>
+
+	<section id="alumni" class="section-category">
+		<div class="section-header">
+			<h2>Our Members Have Worked With</h2>
+		</div>
+		<div class="logos-grid">
+			{logoList.map((logo) => (
+				<div class="logo-item">
+					<img src={typeof logo === 'string' ? logo : logo.src} alt="Company Logo" loading="lazy" />
+				</div>
+			))}
+		</div>
+	</section>
+
+	<div class="divider"></div>
+	
+
+
+<style>
+	.offerings-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		gap: 2rem;
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 1rem;
+	}
+
+	.offering-card {
+		padding: 1rem;
+		transition: all 0.2s ease;
+		text-decoration: none;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		border-left: 1px solid rgba(0,0,0,0.1); /* Minimal separator instead of box? Or just whitespace? User said "floating". Let's try purely floating. */
+		border: none;
+		background: transparent;
+		box-shadow: none;
+	}
+
+	.offering-card:hover {
+		transform: none;
+		box-shadow: none;
+		opacity: 1;
+	}
+
+	.offering-card h3 {
+		font-size: 1.75rem;
+		color: var(--text);
+		margin-bottom: 0.75rem;
+		transition: color 0.2s ease;
+	}
+	
+	.offering-card:hover h3 {
+		color: var(--text);
+	}
+
+	.offering-card p {
+		color: var(--muted);
+		flex-grow: 1;
+		line-height: 1.5;
+	}
+
+	.link-arrow {
+		font-weight: 600;
+		color: var(--accent);
+		margin-top: 1.5rem;
+		font-size: 1rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		transition: transform 0.2s ease, color 0.2s ease;
+	}
+	
+	.link-arrow:hover {
+		transform: translateX(8px);
+		color: var(--accent-hover);
+	}
+
+	.logos-grid {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 3rem;
+		max-width: 1000px;
+		margin: 0 auto;
+		padding: 2rem 1rem;
+		align-items: center;
+	}
+
+	.logo-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0.6;
+		transition: opacity 0.2s ease;
+	}
+
+  :global([data-theme="dark"]) .logo-item {
+    filter: brightness(0) invert(1) opacity(0.7);
+  }
+  
+  :global([data-theme="dark"]) .logo-item:hover {
+    filter: brightness(0) invert(1) opacity(1);
+  }
+	
+	.logo-item:hover {
+		opacity: 1;
+	}
+	
+	.logo-item img {
+		max-height: 55px;
+		width: auto;
+		max-width: 200px;
+		opacity: 0.8;
+		transition: opacity 0.2s;
+	}
+	
+	.logo-item:hover img {
+		opacity: 1;
+	}
+</style>
+</Layout>

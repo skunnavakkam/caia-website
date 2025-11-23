@@ -1,0 +1,96 @@
+---
+const { class: className } = Astro.props;
+---
+
+<button id="theme-toggle" class={className} aria-label="Toggle Dark Mode">
+  <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="5"></circle>
+    <line x1="12" y1="1" x2="12" y2="3"></line>
+    <line x1="12" y1="21" x2="12" y2="23"></line>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+    <line x1="1" y1="12" x2="3" y2="12"></line>
+    <line x1="21" y1="12" x2="23" y2="12"></line>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+  </svg>
+  <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+  </svg>
+</button>
+
+<script is:inline>
+  const theme = (() => {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+      return localStorage.getItem('theme');
+    }
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+    return 'light';
+  })();
+
+  if (theme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+
+  window.localStorage.setItem('theme', theme);
+
+  const handleToggleClick = () => {
+    const element = document.documentElement;
+    const currentTheme = element.getAttribute('data-theme');
+    const targetTheme = currentTheme === "light" ? "dark" : "light";
+    
+    element.setAttribute('data-theme', targetTheme);
+    localStorage.setItem('theme', targetTheme);
+  };
+
+  document.getElementById("theme-toggle")?.addEventListener("click", handleToggleClick);
+  
+  // Handle view transitions if enabled
+  document.addEventListener('astro:after-swap', () => {
+    if (localStorage.theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    document.getElementById("theme-toggle")?.addEventListener("click", handleToggleClick);
+  });
+</script>
+
+<style>
+  #theme-toggle {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+    border-radius: 50%;
+  }
+
+  #theme-toggle:hover {
+    background-color: rgba(0,0,0,0.05);
+  }
+  
+  :global([data-theme="dark"]) #theme-toggle:hover {
+    background-color: rgba(255,255,255,0.1);
+  }
+
+  .sun-icon, .moon-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Hide sun in light mode, show moon */
+  :global([data-theme="light"]) .sun-icon { display: none; }
+  :global([data-theme="light"]) .moon-icon { display: block; }
+
+  /* Hide moon in dark mode, show sun */
+  :global([data-theme="dark"]) .sun-icon { display: block; }
+  :global([data-theme="dark"]) .moon-icon { display: none; }
+</style>
+

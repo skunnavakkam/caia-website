@@ -1,0 +1,25 @@
+[
+  {
+    "title": "Mechanistic Interpretability",
+    "description": "Understanding the internal representations of large language models to detect deception and other risks.",
+    "status": "Ongoing",
+    "tags": ["LLMs", "Safety", "Interpretability"],
+    "people": [
+      { "name": "Sudarshana Gopalkunnavakkam", "email": "skunnava@caltech.edu" }
+    ]
+  },
+  {
+    "title": "Evaluation & Auditing",
+    "description": "Developing benchmarks to test AI systems for dangerous capabilities and misalignment.",
+    "status": "Ongoing",
+    "tags": ["Benchmarks", "Policy", "Red Teaming"],
+    "people": []
+  },
+  {
+    "title": "Agent Foundations",
+    "description": "Theoretical research into the decision-making processes of advanced AI agents.",
+    "status": "Ongoing",
+    "tags": ["Theory", "Math", "Decision Theory"],
+    "people": []
+  }
+]
